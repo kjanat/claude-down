@@ -1,6 +1,8 @@
+import { checkWithBrowser } from '#claude-down/lib/downdetector';
+import { findChrome } from '#claude-down/lib/downdetector/chrome';
 import {
+	checkDownDetectorWithWebView,
 	checkWithWebView,
-	checkWithWebViewWorker,
 } from '#claude-down/lib/downdetector/webview';
 import { describe, expect, test } from 'bun:test';
 
@@ -138,12 +140,181 @@ describe(checkWithWebView.name, () => {
 		expect(evaluateCount).toBe(1);
 		expect(closed).toBe(true);
 	});
-});
 
-describe(checkWithWebViewWorker.name, () => {
-	test('returns unavailable instead of hanging when browser navigation stalls', async () => {
-		const result = await checkWithWebViewWorker('about:blank', undefined, 1);
+	test('times out stalled navigation and closes the WebView before falling back', async () => {
+		let closed = false;
 
-		expect(result).toEqual({ ok: false, error: 'Bun.WebView timed out' });
+		class StalledWebView {
+			navigate(): Promise<void> {
+				return new Promise(() => {});
+			}
+
+			async evaluate(): Promise<unknown> {
+				throw new Error('should not evaluate before navigating');
+			}
+
+			close(): void {
+				closed = true;
+			}
+		}
+
+		const result = await checkWithWebView(
+			StalledWebView,
+			'about:blank',
+			undefined,
+			1,
+		);
+
+		expect(result).toEqual({
+			ok: false,
+			error: 'Bun.WebView timed out',
+			retryWithCdp: true,
+		});
+		expect(closed).toBe(true);
 	});
 });
+
+describe(checkWithBrowser.name, () => {
+	const url = 'https://downdetector.com/status/claude-ai/';
+	const chromePath = 'C:\\Test Chrome\\chrome.exe';
+
+	test('keeps polling WebView when one page sample fails', async () => {
+		let evaluations = 0;
+		class RecoveringWebView {
+			async navigate(): Promise<void> {}
+			async evaluate(): Promise<unknown> {
+				if (++evaluations === 1) {
+					throw new Error('page execution context changed');
+				}
+				return {
+					title: 'Claude AI status',
+					h1: 'Claude AI',
+					pogo: { outage: false },
+				};
+			}
+			close(): void {}
+		}
+
+		const result = await checkWithBrowser(
+			url,
+			chromePath,
+			(target, chrome) => checkWithWebView(RecoveringWebView, target, chrome),
+			async () => {
+				throw new Error('CDP must not be called for a failed sample');
+			},
+		);
+		expect(result).toEqual({ ok: true, down: false });
+		expect(evaluations).toBe(2);
+	});
+
+	test('uses CDP when a present WebView cannot start', async () => {
+		class UnusableWebView {
+			constructor() {
+				throw new Error('Failed to spawn Chrome');
+			}
+
+			async navigate(): Promise<void> {}
+			async evaluate(): Promise<unknown> {
+				return null;
+			}
+			close(): void {}
+		}
+
+		const result = await checkWithBrowser(
+			url,
+			chromePath,
+			(target, chrome) => checkWithWebView(UnusableWebView, target, chrome),
+			async (target, chrome) => {
+				expect(target).toBe(url);
+				expect(chrome).toBe(chromePath);
+				return { ok: true, down: false };
+			},
+		);
+		expect(result).toEqual({ ok: true, down: false });
+	});
+
+	test('releases a WebView after navigation fails and retains both errors if CDP fails', async () => {
+		let closed = false;
+		class NavigationFailure {
+			async navigate(): Promise<void> {
+				throw new Error('navigation failed');
+			}
+
+			async evaluate(): Promise<unknown> {
+				return null;
+			}
+			close(): void {
+				closed = true;
+			}
+		}
+
+		const result = await checkWithBrowser(
+			url,
+			undefined,
+			(target, chrome) => checkWithWebView(NavigationFailure, target, chrome),
+			async () => {
+				expect(closed).toBe(true);
+				return { ok: false, error: 'no Chrome' };
+			},
+		);
+		expect(result).toEqual({
+			ok: false,
+			error: 'Bun.WebView: navigation failed; Chrome/CDP: no Chrome',
+		});
+	});
+
+	test('does not launch a second browser when the site reports a challenge', async () => {
+		const challenge = {
+			ok: false,
+			error: 'Cloudflare challenge page',
+		} as const;
+		const result = await checkWithBrowser(
+			url,
+			undefined,
+			async () => challenge,
+			async () => {
+				throw new Error('CDP must not be called for a site challenge');
+			},
+		);
+		expect(result).toEqual(challenge);
+	});
+});
+
+const verifyChrome = process.env.CLAUDE_DOWN_VERIFY_CHROME === '1';
+
+test.skipIf(!verifyChrome)(
+	'WebView and CDP launch with browser discovery and an explicit Chrome path',
+	async () => {
+		const chromePath = findChrome();
+		if (chromePath === null) throw new Error('Chrome not found on this runner');
+
+		const fixture = Bun.serve({
+			hostname: '127.0.0.1',
+			port: 0,
+			fetch: () =>
+				new Response(
+					'<title>Claude AI status</title><h1>Claude AI</h1><script>window.PogoConfig = { outage: false };</script>',
+					{ headers: { 'content-type': 'text/html' } },
+				),
+		});
+		try {
+			const url = fixture.url.href;
+			for (const path of [undefined, chromePath]) {
+				expect(await checkDownDetectorWithWebView(url, path)).toEqual({
+					ok: true,
+					down: false,
+				});
+				expect(
+					await checkWithBrowser(url, path, async () => ({
+						ok: false,
+						error: 'simulated WebView launch failure',
+						retryWithCdp: true,
+					})),
+				).toEqual({ ok: true, down: false });
+			}
+		} finally {
+			fixture.stop(true);
+		}
+	},
+	100_000,
+);

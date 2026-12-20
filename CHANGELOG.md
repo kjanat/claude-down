@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Fixed Downdetector checks under Bun: run WebView on the main thread, retry
+  transient page reads, and fall back to Chrome/CDP if WebView cannot start
+  or navigate.
+- On Windows, automatic Chrome discovery uses standard installation folders.
+  `--chrome` and `CLAUDE_DOWN_CHROME` still accept a custom path.
+- If Chrome/CDP stalls and times out, Downdetector reports unavailable and
+  the Anthropic status result is still shown.
+
 ## 0.8.0
 
 - Query Claude's public status API from the CLI. Run `claude-down api list`
