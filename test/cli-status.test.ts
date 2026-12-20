@@ -11,12 +11,12 @@ import {
 	anthropicStatusBaseEnvVar,
 	withSummaryFixture,
 } from '#test/support/statuspage-fixture.ts';
-import { strip } from 'ansispeck';
-import { serve } from 'bun';
-import { describe, expect, test } from 'bun:test';
 import { cli } from '@kjanat/dreamcli';
 import { ExitError } from '@kjanat/dreamcli/runtime';
 import { createTestAdapter, runCommand } from '@kjanat/dreamcli/testkit';
+import { strip } from 'ansispeck';
+import { serve } from 'bun';
+import { describe, expect, test } from 'bun:test';
 
 function downOutputRow() {
 	return [

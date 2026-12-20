@@ -3,8 +3,8 @@ import { execPath } from 'node:process';
 
 import { statusCommand } from '#claude-down/cli/commands';
 import { selectedModels } from '#claude-down/cli/flags';
-import { nameMatchesModels } from '#claude-down/cli/model';
 import type { Model, StatusRow } from '#claude-down/cli/model';
+import { nameMatchesModels } from '#claude-down/cli/model';
 import {
 	filterAnthropicByModels,
 	getExitCode,

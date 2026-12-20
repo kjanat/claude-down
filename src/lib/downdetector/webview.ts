@@ -101,8 +101,8 @@ async function pollPogoSnapshot(view) {
 	const deadline = Date.now() + SNAPSHOT_TIMEOUT_MS;
 	while (Date.now() < deadline) {
 		const snapshot = await view.evaluate(${
-	JSON.stringify(POGO_SNAPSHOT_EXPRESSION)
-}).catch(() => null);
+			JSON.stringify(POGO_SNAPSHOT_EXPRESSION)
+		}).catch(() => null);
 		if (isPogoSnapshot(snapshot) && snapshot.cfChallenge === true) {
 			return { kind: 'cloudflare-challenge' };
 		}

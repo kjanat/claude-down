@@ -1,9 +1,9 @@
-import { createColors } from 'ansispeck';
-import type { Colors } from 'ansispeck';
 import type { Out } from '@kjanat/dreamcli';
+import type { Colors } from 'ansispeck';
+import { createColors } from 'ansispeck';
 
-import { sourceLabels } from '#claude-down/cli/model';
 import type { StatusOutputRow, StatusRow } from '#claude-down/cli/model';
+import { sourceLabels } from '#claude-down/cli/model';
 import {
 	ANTHROPIC_STATUS_BASE,
 	DOWNDETECTOR_URL,
