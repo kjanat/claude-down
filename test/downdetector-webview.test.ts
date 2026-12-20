@@ -178,6 +178,35 @@ describe(checkWithBrowser.name, () => {
 	const url = 'https://downdetector.com/status/claude-ai/';
 	const chromePath = 'C:\\Test Chrome\\chrome.exe';
 
+	test('keeps polling WebView when one page sample fails', async () => {
+		let evaluations = 0;
+		class RecoveringWebView {
+			async navigate(): Promise<void> {}
+			async evaluate(): Promise<unknown> {
+				if (++evaluations === 1) {
+					throw new Error('page execution context changed');
+				}
+				return {
+					title: 'Claude AI status',
+					h1: 'Claude AI',
+					pogo: { outage: false },
+				};
+			}
+			close(): void {}
+		}
+
+		const result = await checkWithBrowser(
+			url,
+			chromePath,
+			(target, chrome) => checkWithWebView(RecoveringWebView, target, chrome),
+			async () => {
+				throw new Error('CDP must not be called for a failed sample');
+			},
+		);
+		expect(result).toEqual({ ok: true, down: false });
+		expect(evaluations).toBe(2);
+	});
+
 	test('uses CDP when a present WebView cannot start', async () => {
 		class UnusableWebView {
 			constructor() {
