@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { runCommand } from 'dreamcli/testkit';
+import { runCommand } from '@kjanat/dreamcli/testkit';
 
 import {
 	statusApiEndpoint,

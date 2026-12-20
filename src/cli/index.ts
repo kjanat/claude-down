@@ -1,5 +1,6 @@
 import pkg from '#pkg' with { type: 'json' };
-import { cli, packageRepositoryUrl } from 'dreamcli';
+import { cli } from '@kjanat/dreamcli';
+import { packageRepositoryUrl } from '@kjanat/dreamcli/config';
 
 import {
 	anthropicCommand,

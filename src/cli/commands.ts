@@ -1,5 +1,5 @@
-import type { CommandBuilder, Out } from 'dreamcli';
-import { arg, command } from 'dreamcli';
+import type { CommandBuilder, Out } from '@kjanat/dreamcli';
+import { arg, command } from '@kjanat/dreamcli';
 
 import {
 	fetchStatusApiResource,
