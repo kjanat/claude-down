@@ -84,7 +84,7 @@
 	},
 	"dependencies": {
 		"@kjanat/dreamcli": "^5.9.0",
-		"ansispeck": "^0.4.1"
+		"ansispeck": "^0.4.3"
 	},
 	"devDependencies": {
 		"@types/bun": "^1.3",
