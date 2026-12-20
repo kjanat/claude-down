@@ -91,7 +91,7 @@
 		"@types/node": "^26.2.0",
 		"biome": "npm:@biomejs/biome@^2.5.8",
 		"pkg-pr-new": "^0.0.96",
-		"runner-run": "^0.25.1",
+		"runner-run": "^0.28.0",
 		"statuspage.io": "^3.5",
 		"tsdown": "^0.23.0",
 		"typescript": "^7"
