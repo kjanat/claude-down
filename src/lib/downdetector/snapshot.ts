@@ -1,5 +1,6 @@
-import type { CdpSend } from '#claude-down/lib/downdetector/cdp';
 import { setTimeout } from 'node:timers/promises';
+
+import type { CdpSend } from '#claude-down/lib/downdetector/cdp';
 
 /** Represents the structure of the snapshot taken from the page. */
 type PogoSnapshot = {
@@ -19,9 +20,7 @@ type PogoSnapshotResult =
 
 type PageEvaluate = (expression: string) => Promise<unknown>;
 
-/** Page-side expression producing a {@linkcode PogoSnapshot}. Exported so the
- * inline worker source in webview.ts (which can't import this module)
- * interpolates this exact expression instead of duplicating it. */
+/** Page-side expression producing a {@linkcode PogoSnapshot}. */
 const POGO_SNAPSHOT_EXPRESSION = `({
 	title: document.title,
 	pogo: window.PogoConfig ?? null,
@@ -158,8 +157,6 @@ function detectPossibleProblemsNote(
 
 export {
 	detectPossibleProblemsNote,
-	POGO_SNAPSHOT_EXPRESSION,
 	pollPogoSnapshot,
 	pollPogoSnapshotFromEvaluate,
-	POSSIBLE_PROBLEMS_PATTERN,
 };

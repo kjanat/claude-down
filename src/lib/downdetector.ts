@@ -12,6 +12,7 @@ import {
 import {
 	checkDownDetectorWithWebView,
 	hasBunWebView,
+	type WebViewResult,
 } from '#claude-down/lib/downdetector/webview';
 import type { Signal } from '#claude-down/lib/types';
 
@@ -28,12 +29,34 @@ import type { Signal } from '#claude-down/lib/types';
  * @see {@link https://downdetector.com/status/claude-ai/} for the target page.
  */
 async function check(chromePath?: string): Promise<Signal> {
-	// A Bun runtime without WebView support (older Bun) falls through to the
-	// CDP path below, which works fine under Bun when a Chromium exists.
-	if (hasBunWebView()) {
-		return checkDownDetectorWithWebView(DOWNDETECTOR_URL, chromePath);
-	}
+	return checkWithBrowser(DOWNDETECTOR_URL, chromePath);
+}
 
+async function checkWithBrowser(
+	url: string,
+	chromePath?: string,
+	webView:
+		| ((url: string, chromePath?: string) => Promise<WebViewResult>)
+		| undefined = hasBunWebView()
+			? checkDownDetectorWithWebView
+			: undefined,
+	cdp = checkWithCdp,
+): Promise<Signal> {
+	if (webView === undefined) return cdp(url, chromePath);
+
+	const result = await webView(url, chromePath);
+	if (result.ok || !('retryWithCdp' in result)) return result;
+
+	const fallback = await cdp(url, chromePath);
+	if (fallback.ok) return fallback;
+
+	return {
+		ok: false,
+		error: `Bun.WebView: ${result.error}; Chrome/CDP: ${fallback.error}`,
+	};
+}
+
+async function checkWithCdp(url: string, chromePath?: string): Promise<Signal> {
 	const chrome = findChrome(chromePath);
 	if (chrome === null) {
 		return {
@@ -53,7 +76,7 @@ async function check(chromePath?: string): Promise<Signal> {
 	} = launched;
 
 	try {
-		const target = await openCdpTarget(base, DOWNDETECTOR_URL);
+		const target = await openCdpTarget(base, url);
 		if (!target.ok) {
 			return target;
 		}
@@ -90,4 +113,4 @@ async function check(chromePath?: string): Promise<Signal> {
 	}
 }
 
-export { check as checkDownDetector, check as default };
+export { check as checkDownDetector, check as default, checkWithBrowser };
