@@ -58,7 +58,7 @@
 		"check": "biome check",
 		"claude-down": "bun --bun src/main.ts",
 		"dev": "bun demo/index.html",
-		"fmt": "run dprint fmt",
+		"fmt": "run @kjanat/fmt",
 		"lint": "biome lint",
 		"local": "run build -l warn && bun link",
 		"prepublishOnly": "run build -l warn",
