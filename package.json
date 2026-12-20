@@ -1,6 +1,6 @@
 {
 	"name": "claude-down",
-	"version": "0.8.0-alpha.0",
+	"version": "0.8.0",
 	"description": "Is claude code down? Probably...",
 	"keywords": [
 		"anthropic",
@@ -56,6 +56,7 @@
 		"bd": "run build",
 		"build": "tsdown",
 		"check": "biome check",
+		"claude-down": "bun --bun src/main.ts",
 		"dev": "bun demo/index.html",
 		"fmt": "run dprint fmt",
 		"lint": "biome lint",
@@ -72,64 +73,58 @@
 		"prestart": "run site:build",
 		"start": "run serve \"${DIR:-dist/site}\"",
 		"test": "bun test",
-		"typecheck": "run typescript@^7 --noEmit",
-		"url:npm": "Url=\"https://npm.im/package/$npm_package_name/v/$npm_package_version\"; if [[ $GITHUB_OUTPUT ]]; then echo \"url=$Url\" >> \"$GITHUB_OUTPUT\"; else echo \"$Url\"; fi",
-		"volta:pin": "volta pin node@$npm_package_config_versions_node npm@$npm_package_config_versions_npm && node --version > .node-version || echo 'run with npm run volta:pin'"
+		"typecheck": "run tsc --noEmit",
+		"url:npm": "Url=\"https://npm.im/package/$npm_package_name/v/$npm_package_version\"; if [[ $GITHUB_OUTPUT ]]; then echo \"url=$Url\" >> \"$GITHUB_OUTPUT\"; else echo \"$Url\"; fi"
 	},
 	"config": {
 		"versions": {
 			"node": "latest",
-			"npm": "11"
+			"npm": "12"
 		}
 	},
 	"dependencies": {
-		"ansispeck": "^0.4.1",
-		"dreamcli": "https://pkg.pr.new/@kjanat/dreamcli@118"
+		"@kjanat/dreamcli": "^5.9.0",
+		"ansispeck": "^0.4.3"
 	},
 	"devDependencies": {
 		"@types/bun": "^1.3",
-		"@types/node": "^26.1.2",
-		"biome": "npm:@biomejs/biome@^2.5.6",
-		"pkg-pr-new": "^0.0.86",
-		"runner-run": "^0.24.1",
+		"@types/node": "^26.2.0",
+		"biome": "npm:@biomejs/biome@^2.5.8",
+		"pkg-pr-new": "^0.0.88",
+		"runner-run": "^0.25.1",
 		"statuspage.io": "^3.5",
 		"tsdown": "^0.22",
-		"typescript": "<7"
+		"typescript": "^7"
 	},
-	"packageManager": "bun@1.3.14",
+	"packageManager": "bun@1.5.0",
 	"engines": {
 		"bun": ">=1.3",
-		"node": ">=22.18.0"
+		"node": ">=22.22.2"
 	},
 	"devEngines": {
 		"packageManager": [
 			{
 				"name": "bun",
-				"onFail": "warn",
-				"version": ">=1.3.14"
+				"onFail": "warn"
 			},
 			{
 				"name": "npm",
 				"onFail": "warn",
-				"version": ">=11"
+				"version": "12"
 			}
 		],
 		"runtime": [
 			{
 				"name": "bun",
 				"onFail": "warn",
-				"version": ">=1.3.14"
+				"version": "1.5.0"
 			},
 			{
 				"name": "node",
 				"onFail": "warn",
-				"version": ">=26"
+				"version": "26"
 			}
 		]
-	},
-	"volta": {
-		"node": "26.6.0",
-		"npm": "11.19.0"
 	},
 	"publishConfig": {
 		"access": "public",

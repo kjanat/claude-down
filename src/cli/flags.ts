@@ -1,4 +1,4 @@
-import { flag } from 'dreamcli';
+import { flag } from '@kjanat/dreamcli';
 
 import { type Model, models, sources } from '#claude-down/cli/model';
 import {
