@@ -1,7 +1,7 @@
 import { strip } from 'ansispeck';
 import { describe, expect, test } from 'bun:test';
-import { IncidentImpact, IncidentStatus } from 'statuspage.io';
 import type { Incident, IncidentUpdate, Summary } from 'statuspage.io';
+import { IncidentImpact, IncidentStatus } from 'statuspage.io';
 
 import { statusApiEndpoint } from '#claude-down/cli/api';
 import { renderStatusRow } from '#claude-down/cli/render';

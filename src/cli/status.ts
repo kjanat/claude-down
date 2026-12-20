@@ -1,10 +1,10 @@
+import type { Source, StatusRow } from '#claude-down/cli/model';
 import {
 	type Model,
 	modelsNamedInText,
 	nameMatchesManyModels,
 	nameMatchesModels,
 } from '#claude-down/cli/model';
-import type { Source, StatusRow } from '#claude-down/cli/model';
 import { checkAnthropic } from '#claude-down/lib/anthropic';
 import { ANTHROPIC_STATUS_BASE, EXIT_CODES } from '#claude-down/lib/constants';
 import { checkDownDetector } from '#claude-down/lib/downdetector';

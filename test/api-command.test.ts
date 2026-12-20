@@ -1,12 +1,12 @@
-import { describe, expect, test } from 'bun:test';
 import { runCommand } from '@kjanat/dreamcli/testkit';
+import { describe, expect, test } from 'bun:test';
 
+import type { StatusApiResource } from '#claude-down/cli/api';
 import {
 	statusApiEndpoint,
 	statusApiResourceList,
 	statusApiResources,
 } from '#claude-down/cli/api';
-import type { StatusApiResource } from '#claude-down/cli/api';
 import { apiCommand } from '#claude-down/cli/commands';
 import { claudeDown } from '#claude-down/cli/index';
 import {

@@ -14,8 +14,8 @@ import {
 	selectedModels,
 	sourceSelectionFlag,
 } from '#claude-down/cli/flags';
-import { type Model, type Source, sourceLabels } from '#claude-down/cli/model';
 import type { StatusRow } from '#claude-down/cli/model';
+import { type Model, type Source, sourceLabels } from '#claude-down/cli/model';
 import {
 	renderPageFooter,
 	renderStatusRow,
